@@ -7703,7 +7703,7 @@ function renderHeadsUp() {        // small note on Agent Summary, for the signed
 @keyframes xmasBlink{0%{opacity:1;filter:brightness(1.3)}33%{opacity:.18;filter:brightness(.7);box-shadow:none}100%{opacity:.18;filter:brightness(.7);box-shadow:none}}
 @keyframes xmasTwinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;filter:brightness(.8)}}
 #xmasSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:39}
-#xmasToggle{position:fixed;right:14px;bottom:14px;z-index:60;width:36px;height:36px;border-radius:50%;border:1px solid rgba(128,128,128,.35);background:var(--surface,#fff);color:var(--ink,inherit);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0}
+#xmasToggle{position:fixed;right:88px;bottom:31px;z-index:60;width:36px;height:36px;border-radius:50%;border:1px solid rgba(128,128,128,.35);background:var(--surface,#fff);color:var(--ink,inherit);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0}
 #xmasToggle:hover{transform:scale(1.08)}
 #xmasToggle[aria-pressed=false]{opacity:.55;filter:grayscale(1)}
 html.xmas-off #xmasLights,html.xmas-off #xmasSnow{display:none}
@@ -7712,7 +7712,7 @@ html.xmas-off #xmasLights,html.xmas-off #xmasSnow{display:none}
 .xmas-logo{position:relative;display:inline-flex;flex:none}
 .xmas-hat{position:absolute;left:-6px;top:-13px;width:26px;height:22px;pointer-events:none;transform:rotate(-14deg);transform-origin:80% 90%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25));z-index:2}
 .bar .xmas-hat{left:-7px;top:-17px;width:34px;height:28px}
-.xmas-deco{flex:none;display:none;align-items:flex-end;justify-content:center;gap:16px;height:66px;margin-top:4px;pointer-events:none;overflow:visible}
+.xmas-deco{flex:none;display:none;align-items:flex-end;justify-content:center;gap:16px;height:66px;margin-top:4px;pointer-events:auto;cursor:pointer;overflow:visible}
 .xmas-deco.on{display:flex}
 .xmas-deco svg{display:block;overflow:visible}
 .xmas-deco .orn{animation:xmasTwinkle 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
@@ -7720,7 +7720,10 @@ html.xmas-off #xmasLights,html.xmas-off #xmasSnow{display:none}
 .xmas-parol .glow{animation:xmasGlow 2.6s ease-in-out infinite}
 @keyframes xmasSwing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 @keyframes xmasGlow{0%,100%{opacity:.95}50%{opacity:.55}}
-html.xmas-off .xmas-hat,html.xmas-off .xmas-deco{display:none!important}
+html.xmas-off .xmas-hat{display:none!important}
+html.xmas-off .xmas-deco{opacity:.45;filter:grayscale(1)}
+html.xmas-off .xmas-deco *{animation:none!important}
+#xmasToggle[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.xmas-parol,.xmas-parol .glow,.xmas-deco .orn{animation:none}}
 </style>
 <script id="xmasJs">
@@ -7811,15 +7814,17 @@ html.xmas-off .xmas-hat,html.xmas-off .xmas-deco{display:none!important}
   if (side) {
     const deco = document.createElement('div'); deco.className = 'xmas-deco'; deco.setAttribute('aria-hidden', 'true'); deco.innerHTML = TREE + PAROL;
     const foot = side.querySelector('.side-foot'), tabs = side.querySelector('.tabs');
+    deco.title = 'Click to turn the Christmas decoration on / off'; deco.addEventListener('click', () => btn.click());
     foot ? side.insertBefore(deco, foot) : side.appendChild(deco);
     let t = 0;
     const place = () => {                         // show only when the menu list has at least 80px of free space under it
-      deco.classList.remove('on');
-      if (!tabs || root.classList.contains('xmas-off')) return;
+      deco.classList.remove('on'); btn.hidden = false;      // the tree in the menu is the on / off button; the corner button only shows when the menu has no room for it
+      if (!tabs) return;
       const kids = [...tabs.children].filter(k => k.offsetParent !== null);
       if (!kids.length) return;
       const used = kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
       if (tabs.clientHeight - used > 80) deco.classList.add('on');
+      btn.hidden = deco.classList.contains('on');
     };
     const later = () => { clearTimeout(t); t = setTimeout(place, 120); };
     addEventListener('resize', later);
@@ -7830,7 +7835,6 @@ html.xmas-off .xmas-hat,html.xmas-off .xmas-deco{display:none!important}
   apply(get() !== 'off');
 })();
 </script>
-
 <button type="button" class="chat-fab" id="chatFab" title="Chat" aria-label="Open chat" hidden>💬<span class="chat-badge" hidden></span></button>
 <script>
 /* Floating chat: the chat panel now opens as a window over any page */
